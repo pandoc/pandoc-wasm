@@ -6,7 +6,7 @@ This package uses the official pandoc WASM binary distributed by the Pandoc proj
 
 ## [Live demo](https://pandoc.github.io/pandoc-wasm)
 
-Convert documents without leaving the browser.
+Convert documents without leaving the browser. The pandoc website runs the same app at [pandoc.org/app](https://pandoc.org/app/).
 
 ### Running the Demo Locally
 
@@ -31,7 +31,7 @@ python3 -m http.server 8000
 npm install pandoc-wasm
 ```
 
-The package includes the official pandoc.wasm binary (currently version 3.9). No additional downloads are required during installation.
+The package includes the official pandoc.wasm binary. No additional downloads are required during installation. The [CHANGELOG](CHANGELOG.md) lists the pandoc version in each release, and `query({ query: "version" })` returns it at runtime.
 
 ## Testing
 
@@ -202,7 +202,7 @@ import { query } from "pandoc-wasm";
 
 // Get version
 const version = query({ query: "version" });
-console.log(version); // "3.9"
+console.log(version); // "3.14"
 
 // Get input formats
 const inputFormats = query({ query: "input-formats" });
@@ -280,7 +280,7 @@ const result = await convert({ from: "markdown", to: "html" }, "# Hello", {});
 
 **Requirements:**
 
-- Node.js 18+ (for native `fetch` and WASM support)
+- Node.js 22.22+ (for WebAssembly exception handling, which the pandoc binary uses)
 - ES modules (`"type": "module"` in package.json or `.mjs` extension)
 
 ### Browsers
@@ -288,6 +288,8 @@ const result = await convert({ from: "markdown", to: "html" }, "# Hello", {});
 In browsers, the package imports the WASM binary as an asset and fetches it. When using a bundler, it must emit `.wasm` files as assets; see [Bundler Configuration](#bundler-configuration). If your bundler cannot do this, or you want to host the binary yourself, use [`pandoc-wasm/core`](#loading-the-wasm-binary-yourself).
 
 **Note:** The package provides separate entry points for Node.js (`src/index.node.js`) and browsers (`src/index.browser.js`). Bundlers should automatically use the correct entry point based on the `browser` field in `package.json`. This ensures that Node.js-specific modules (`fs`, `path`, `url`) are never included in browser bundles, avoiding any bundler errors.
+
+**Requirements:** Chrome 137, Firefox 131 or Safari 18.4, or later (for WebAssembly exception handling, which the pandoc binary uses).
 
 ## Bundler Configuration
 
@@ -452,8 +454,6 @@ This package uses **semantic versioning (semver)** independently from Pandoc's v
 - **Major version** (1.x.x): Breaking API changes or major Pandoc updates
 - **Minor version** (x.1.x): New features, backward-compatible changes
 - **Patch version** (x.x.1): Bug fixes, Pandoc patch updates
-
-**Current version:** 1.0.0 (includes Pandoc 3.9)
 
 ### How Versions are Managed
 
