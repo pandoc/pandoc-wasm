@@ -8,6 +8,8 @@ All notable changes to this project will be documented in this file.
 
 * New `pandoc-wasm/core` export providing `createPandocInstance()`, for loading the WASM binary yourself, and a `pandoc-wasm/pandoc.wasm` export for the binary itself (#11, #3).
 
+* Documented bundler setup for Vite 8, Next.js, esbuild and Bun (#11).
+
 ## pandoc-wasm (1.1.0)
 
 * Upgraded to pandoc 3.10 (#8).

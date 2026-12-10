@@ -285,13 +285,32 @@ const result = await convert({ from: "markdown", to: "html" }, "# Hello", {});
 
 ### Browsers
 
-In browsers, the package uses dynamic imports and fetch to load the WASM binary. When using a bundler, you need to configure it to handle `.wasm` files as assets/resources.
+In browsers, the package imports the WASM binary as an asset and fetches it. When using a bundler, it must emit `.wasm` files as assets; see [Bundler Configuration](#bundler-configuration). If your bundler cannot do this, or you want to host the binary yourself, use [`pandoc-wasm/core`](#loading-the-wasm-binary-yourself).
 
 **Note:** The package provides separate entry points for Node.js (`src/index.node.js`) and browsers (`src/index.browser.js`). Bundlers should automatically use the correct entry point based on the `browser` field in `package.json`. This ensures that Node.js-specific modules (`fs`, `path`, `url`) are never included in browser bundles, avoiding any bundler errors.
 
 ## Bundler Configuration
 
-When using a bundler for browser deployment, configure it to handle `.wasm` files as assets/resources.
+| Bundler | Setup |
+| --- | --- |
+| Vite | Alias the `.wasm` import to its asset URL |
+| Webpack / Rspack | Add an `asset/resource` rule for `.wasm` |
+| Next.js (webpack) | Add an `asset/resource` rule for `.wasm` |
+| esbuild | Use the `file` loader for `.wasm` |
+| Bun | No configuration needed |
+| Next.js (Turbopack), Rollup, Parcel, no bundler | Use [`pandoc-wasm/core`](#loading-the-wasm-binary-yourself) |
+
+### Vite
+
+```js
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  resolve: {
+    alias: [{ find: /^\.\/pandoc\.wasm$/, replacement: "./pandoc.wasm?url" }],
+  },
+});
+```
 
 ### Webpack/Rspack
 
@@ -308,22 +327,35 @@ module.exports = {
 };
 ```
 
-### Vite
+### Next.js
+
+With webpack (`next build --webpack`), add the same rule in `next.config.js`:
 
 ```js
-export default {
-  assetsInclude: ["**/*.wasm"],
+module.exports = {
+  webpack: (config) => {
+    config.module.rules.push({ test: /\.wasm$/, type: "asset/resource" });
+    return config;
+  },
 };
 ```
 
-### Rollup
+Turbopack treats the `.wasm` import as a WebAssembly module and fails to build. Use [`pandoc-wasm/core`](#loading-the-wasm-binary-yourself) instead, importing it in a client component.
 
-```js
-import { wasm } from "@rollup/plugin-wasm";
+### esbuild
 
-export default {
-  plugins: [wasm()],
-};
+Use the `file` loader for `.wasm`, and set `--public-path` to the URL your output directory is served from:
+
+```bash
+esbuild app.js --bundle --format=esm --outdir=dist --loader:.wasm=file --public-path=/dist
+```
+
+### Bun
+
+No configuration is needed. Set `--public-path` if your page is not served from the output directory:
+
+```bash
+bun build app.js --target=browser --outdir=dist --public-path=/dist/
 ```
 
 ## Loading the WASM binary yourself
