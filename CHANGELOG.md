@@ -6,6 +6,8 @@ All notable changes to this project will be documented in this file.
 
 * Upgraded to pandoc 3.14. HTML output now renders math as MathML by default; set `"math-method": "plain"` in the `convert()` options for the output of pandoc 3.10. See the [pandoc changelog](https://pandoc.org/releases.html) for all changes.
 
+* Requires Node.js 22.22+, or Chrome 137, Firefox 131 or Safari 18.4 in browsers. Pandoc's WASM binary now uses WebAssembly exception handling, which older versions cannot compile.
+
 * Added TypeScript type declarations (#12).
 
 * New `pandoc-wasm/core` export providing `createPandocInstance()`, for loading the WASM binary yourself, and a `pandoc-wasm/pandoc.wasm` export for the binary itself (#11, #3).

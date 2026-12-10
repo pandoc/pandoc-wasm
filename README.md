@@ -280,7 +280,7 @@ const result = await convert({ from: "markdown", to: "html" }, "# Hello", {});
 
 **Requirements:**
 
-- Node.js 18+ (for native `fetch` and WASM support)
+- Node.js 22.22+ (for WebAssembly exception handling, which the pandoc binary uses)
 - ES modules (`"type": "module"` in package.json or `.mjs` extension)
 
 ### Browsers
@@ -288,6 +288,8 @@ const result = await convert({ from: "markdown", to: "html" }, "# Hello", {});
 In browsers, the package imports the WASM binary as an asset and fetches it. When using a bundler, it must emit `.wasm` files as assets; see [Bundler Configuration](#bundler-configuration). If your bundler cannot do this, or you want to host the binary yourself, use [`pandoc-wasm/core`](#loading-the-wasm-binary-yourself).
 
 **Note:** The package provides separate entry points for Node.js (`src/index.node.js`) and browsers (`src/index.browser.js`). Bundlers should automatically use the correct entry point based on the `browser` field in `package.json`. This ensures that Node.js-specific modules (`fs`, `path`, `url`) are never included in browser bundles, avoiding any bundler errors.
+
+**Requirements:** Chrome 137, Firefox 131 or Safari 18.4, or later (for WebAssembly exception handling, which the pandoc binary uses).
 
 ## Bundler Configuration
 
