@@ -1,11 +1,23 @@
 import {convert, pandoc, query} from "pandoc-wasm"
+import type {
+    ConvertFiles,
+    ConvertOptions,
+    ConvertResult,
+    PandocResource,
+    PandocResult,
+    PandocWarning
+} from "pandoc-wasm"
 
 function expectType<T>(_value: T) {}
 
-const result = await convert({from: "markdown", to: "html"}, "# Hello", {
+const options: ConvertOptions = {from: "markdown", to: "html"}
+const inputFiles: ConvertFiles = {
     "refs.bib": "@book{x}",
     "image.png": new Blob()
-})
+}
+const result = await convert(options, "# Hello", inputFiles)
+expectType<ConvertResult>(result)
+expectType<PandocWarning[]>(result.warnings)
 expectType<string>(result.stdout)
 expectType<string>(result.stderr)
 for (const warning of result.warnings) {
@@ -38,8 +50,10 @@ query({query: "extensions-for-format"})
 // @ts-expect-error version returns a string
 expectType<string[]>(query({query: "version"}))
 
-const legacy = await pandoc("-f markdown -t html", "# Hello", [
+const resources: PandocResource[] = [
     {filename: "image.png", contents: new Blob()}
-])
+]
+const legacy = await pandoc("-f markdown -t html", "# Hello", resources)
+expectType<PandocResult>(legacy)
 expectType<string | Blob>(legacy.out)
 expectType<Map<string, string | Blob>>(legacy.mediaFiles)
