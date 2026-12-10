@@ -6,7 +6,7 @@ This package uses the official pandoc WASM binary distributed by the Pandoc proj
 
 ## [Live demo](https://pandoc.github.io/pandoc-wasm)
 
-Convert documents without leaving the browser.
+Convert documents without leaving the browser. The pandoc website runs the same app at [pandoc.org/app](https://pandoc.org/app/).
 
 ### Running the Demo Locally
 
@@ -31,7 +31,7 @@ python3 -m http.server 8000
 npm install pandoc-wasm
 ```
 
-The package includes the official pandoc.wasm binary (currently version 3.9). No additional downloads are required during installation.
+The package includes the official pandoc.wasm binary. No additional downloads are required during installation. The [CHANGELOG](CHANGELOG.md) lists the pandoc version in each release, and `query({ query: "version" })` returns it at runtime.
 
 ## Testing
 
@@ -202,7 +202,7 @@ import { query } from "pandoc-wasm";
 
 // Get version
 const version = query({ query: "version" });
-console.log(version); // "3.9"
+console.log(version); // "3.14"
 
 // Get input formats
 const inputFormats = query({ query: "input-formats" });
@@ -452,8 +452,6 @@ This package uses **semantic versioning (semver)** independently from Pandoc's v
 - **Major version** (1.x.x): Breaking API changes or major Pandoc updates
 - **Minor version** (x.1.x): New features, backward-compatible changes
 - **Patch version** (x.x.1): Bug fixes, Pandoc patch updates
-
-**Current version:** 1.0.0 (includes Pandoc 3.9)
 
 ### How Versions are Managed
 
