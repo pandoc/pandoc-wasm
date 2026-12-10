@@ -73,10 +73,10 @@ function saveCachedVersion(version) {
 /**
  * Download file from URL
  */
-function downloadFile(url) {
+function downloadFile(url, headers = {}) {
     return new Promise((resolve, reject) => {
         https
-            .get(url, response => {
+            .get(url, {headers}, response => {
                 if (
                     response.statusCode === 302 ||
                     response.statusCode === 301
@@ -104,6 +104,22 @@ function downloadFile(url) {
             })
             .on("error", reject)
     })
+}
+
+/**
+ * Find the download URL of the WASM zip in a pandoc release.
+ * The asset's name differs between releases, so it is looked up.
+ */
+async function findWasmZipUrl(version) {
+    const releaseUrl = `https://api.github.com/repos/jgm/pandoc/releases/tags/${version}`
+    const release = JSON.parse(
+        await downloadFile(releaseUrl, {"User-Agent": "pandoc-wasm"})
+    )
+    const asset = release.assets.find(asset => /wasm.*\.zip$/i.test(asset.name))
+    if (!asset) {
+        throw new Error(`No WASM zip found in pandoc release ${version}`)
+    }
+    return asset.browser_download_url
 }
 
 /**
@@ -161,8 +177,6 @@ async function main() {
         const targetVersion = getPandocVersion()
         console.log(`Target Pandoc version: ${targetVersion}`)
 
-        const GITHUB_RELEASE_URL = `https://github.com/jgm/pandoc/releases/download/${targetVersion}/pandoc-${targetVersion}.wasm.zip`
-
         // Ensure src directory exists
         if (!fs.existsSync(SRC_DIR)) {
             fs.mkdirSync(SRC_DIR, {recursive: true})
@@ -191,9 +205,10 @@ async function main() {
         console.log(
             `\nDownloading Pandoc ${targetVersion} WASM binary from GitHub...`
         )
-        console.log(`URL: ${GITHUB_RELEASE_URL}`)
+        const wasmZipUrl = await findWasmZipUrl(targetVersion)
+        console.log(`URL: ${wasmZipUrl}`)
 
-        const zipBuffer = await downloadFile(GITHUB_RELEASE_URL)
+        const zipBuffer = await downloadFile(wasmZipUrl)
         console.log(
             `✓ Downloaded ${(zipBuffer.length / 1024 / 1024).toFixed(2)} MB`
         )
