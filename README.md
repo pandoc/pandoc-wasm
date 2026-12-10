@@ -326,6 +326,42 @@ export default {
 };
 ```
 
+## Loading the WASM binary yourself
+
+`pandoc-wasm/core` exports `createPandocInstance()`, which takes the binary as an `ArrayBuffer` or typed array and resolves to an object with the same `convert`, `query`, and `pandoc` functions as the main entry point. It never imports the `.wasm` file, so it works with any bundler or none, and lets you serve the binary from wherever you like: a CDN, your own static files, or a cache.
+
+```js
+import { createPandocInstance } from "pandoc-wasm/core";
+
+const response = await fetch("/pandoc.wasm");
+const { convert, query } = await createPandocInstance(
+  await response.arrayBuffer(),
+);
+
+const result = await convert({ from: "markdown", to: "html" }, "# Hello");
+```
+
+The binary is exported as `pandoc-wasm/pandoc.wasm`. Copy it into your static files, for example `node_modules/pandoc-wasm/src/pandoc.wasm` to `public/pandoc.wasm`, or let your bundler resolve its URL:
+
+```js
+// Vite
+import wasmUrl from "pandoc-wasm/pandoc.wasm?url";
+```
+
+In Node.js, read it from the package:
+
+```js
+import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { createPandocInstance } from "pandoc-wasm/core";
+
+const require = createRequire(import.meta.url);
+const wasmPath = require.resolve("pandoc-wasm/pandoc.wasm");
+const { convert } = await createPandocInstance(await readFile(wasmPath));
+```
+
+TypeScript types for `createPandocInstance()` are included.
+
 ## Common Options
 
 Here are some commonly used options for the `convert()` function:

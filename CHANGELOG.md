@@ -6,6 +6,8 @@ All notable changes to this project will be documented in this file.
 
 * Added TypeScript type declarations (#12).
 
+* New `pandoc-wasm/core` export providing `createPandocInstance()`, for loading the WASM binary yourself, and a `pandoc-wasm/pandoc.wasm` export for the binary itself (#11, #3).
+
 ## pandoc-wasm (1.1.0)
 
 * Upgraded to pandoc 3.10 (#8).
