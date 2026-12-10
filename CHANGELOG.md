@@ -6,6 +6,8 @@ All notable changes to this project will be documented in this file.
 
 * Upgraded to pandoc 3.10 (#8).
 
+* Added TypeScript type declarations (#12).
+
 ### Bug fixes
 
 * Fix media extraction to directory targets (#7).
