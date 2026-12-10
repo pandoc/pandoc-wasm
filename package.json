@@ -7,6 +7,7 @@
   "browser": "./src/index.browser.js",
   "exports": {
     ".": {
+      "types": "./index.d.ts",
       "node": "./src/index.node.js",
       "browser": "./src/index.browser.js",
       "default": "./index.js"
@@ -14,6 +15,7 @@
   },
   "files": [
     "index.js",
+    "index.d.ts",
     "src/index.js",
     "src/index.node.js",
     "src/index.browser.js",
@@ -27,7 +29,7 @@
   "scripts": {
     "prepare": "node scripts/download-wasm.js",
     "setup-demo": "node scripts/setup-demo.js && esbuild demo/src/index.js --bundle --minify --format=esm --outfile=demo/dist/index.js && cp demo/src/index.html demo/dist/index.html",
-    "test": "node test-simple.js && node test-media-extraction.js && node test-non-ascii-filenames.js"
+    "test": "tsc && node test-simple.js && node test-media-extraction.js && node test-non-ascii-filenames.js"
   },
   "repository": {
     "type": "git",
@@ -52,6 +54,7 @@
     "@bjorn3/browser_wasi_shim": "^0.4.2"
   },
   "devDependencies": {
-    "esbuild": "^0.27.3"
+    "esbuild": "^0.27.3",
+    "typescript": "^7.0.2"
   }
 }

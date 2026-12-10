@@ -193,7 +193,7 @@ Query pandoc for information about formats, extensions, etc.
 - `default-template`: Get default template (requires `format` property)
 - `extensions-for-format`: Get extensions for a format (requires `format` property)
 
-**Returns:** Promise resolving to a string, array of strings, or object depending on the query.
+**Returns:** A string, array of strings, or object depending on the query. `query()` is synchronous.
 
 **Example:**
 
@@ -201,15 +201,15 @@ Query pandoc for information about formats, extensions, etc.
 import { query } from "pandoc-wasm";
 
 // Get version
-const version = await query({ query: "version" });
+const version = query({ query: "version" });
 console.log(version); // "3.9"
 
 // Get input formats
-const inputFormats = await query({ query: "input-formats" });
+const inputFormats = query({ query: "input-formats" });
 console.log(inputFormats); // ["markdown", "html", "latex", ...]
 
 // Get extensions for markdown
-const extensions = await query({
+const extensions = query({
   query: "extensions-for-format",
   format: "markdown",
 });

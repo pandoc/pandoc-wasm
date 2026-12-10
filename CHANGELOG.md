@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## pandoc-wasm (development version)
 
+* Added TypeScript type declarations (#12).
+
+## pandoc-wasm (1.1.0)
+
 * Upgraded to pandoc 3.10 (#8).
 
 ### Bug fixes
