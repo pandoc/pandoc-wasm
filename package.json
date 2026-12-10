@@ -11,11 +11,18 @@
       "node": "./src/index.node.js",
       "browser": "./src/index.browser.js",
       "default": "./index.js"
-    }
+    },
+    "./core": {
+      "types": "./core.d.ts",
+      "default": "./core.js"
+    },
+    "./pandoc.wasm": "./src/pandoc.wasm"
   },
   "files": [
     "index.js",
     "index.d.ts",
+    "core.js",
+    "core.d.ts",
     "src/index.js",
     "src/index.node.js",
     "src/index.browser.js",
@@ -29,7 +36,7 @@
   "scripts": {
     "prepare": "node scripts/download-wasm.js",
     "setup-demo": "node scripts/setup-demo.js && esbuild demo/src/index.js --bundle --minify --format=esm --outfile=demo/dist/index.js && cp demo/src/index.html demo/dist/index.html",
-    "test": "tsc && node test-simple.js && node test-media-extraction.js && node test-non-ascii-filenames.js"
+    "test": "tsc && node test-simple.js && node test-core.js && node test-media-extraction.js && node test-non-ascii-filenames.js"
   },
   "repository": {
     "type": "git",

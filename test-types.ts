@@ -7,6 +7,8 @@ import type {
     PandocResult,
     PandocWarning
 } from "pandoc-wasm"
+import {createPandocInstance} from "pandoc-wasm/core"
+import type {PandocInstance} from "pandoc-wasm/core"
 
 function expectType<T>(_value: T) {}
 
@@ -57,3 +59,12 @@ const legacy = await pandoc("-f markdown -t html", "# Hello", resources)
 expectType<PandocResult>(legacy)
 expectType<string | Blob>(legacy.out)
 expectType<Map<string, string | Blob>>(legacy.mediaFiles)
+
+const instance = await createPandocInstance(new ArrayBuffer(0))
+expectType<PandocInstance>(instance)
+expectType<ConvertResult>(await instance.convert({}, "# Hello"))
+expectType<string[]>(instance.query({query: "input-formats"}))
+expectType<PandocResult>(await instance.pandoc("-t html", "# Hello"))
+await createPandocInstance(new Uint8Array(0))
+// @ts-expect-error the binary must be bytes
+await createPandocInstance("pandoc.wasm")
