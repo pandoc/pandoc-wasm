@@ -14,6 +14,10 @@ All notable changes to this project will be documented in this file.
 
 * Documented bundler setup for Vite 8, Next.js, esbuild and Bun (#11).
 
+### Bug fixes
+
+* Fix concurrent `convert()` calls, or a `query()` call during `convert()`, corrupting each other's input, output and files (#13).
+
 ## pandoc-wasm (1.1.0)
 
 * Upgraded to pandoc 3.10 (#8).
