@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## pandoc-wasm (development version)
+## pandoc-wasm (1.2.0)
 
 * Upgraded to pandoc 3.14. HTML output now renders math as MathML by default; set `"math-method": "plain"` in the `convert()` options for the output of pandoc 3.10. See the [pandoc changelog](https://pandoc.org/releases.html) for all changes.
 
