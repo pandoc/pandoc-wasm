@@ -61,20 +61,16 @@ export function createPandocInstance(wasmBinary) {
 
         instance.exports.hs_init_with_rtsopts(argc_ptr, argv_ptr)
 
-        // Helper function to add file to filesystem
-        // Accepts either a Blob or a string
-        async function addFile(filename, data, readonly) {
-            let uint8Array
+        // Read file contents, either a Blob or a string, into bytes
+        async function readBytes(data) {
             if (typeof data === "string") {
-                // Convert string to Uint8Array
-                uint8Array = new TextEncoder().encode(data)
-            } else {
-                // Assume it's a Blob
-                const buffer = await data.arrayBuffer()
-                uint8Array = new Uint8Array(buffer)
+                return new TextEncoder().encode(data)
             }
-            const file = new File(uint8Array, {readonly: readonly})
-            fileSystem.set(filename, file)
+            return new Uint8Array(await data.arrayBuffer())
+        }
+
+        function addFile(filename, bytes, readonly) {
+            fileSystem.set(filename, new File(bytes, {readonly: readonly}))
         }
 
         // Main API: query function
@@ -115,6 +111,19 @@ export function createPandocInstance(wasmBinary) {
 
         // Main API: convert function
         async function convert(options, stdin, files) {
+            // Clone files object to avoid mutating the input parameter
+            files = {...files}
+
+            // Read every input before touching the shared filesystem. The
+            // rest of convert() is synchronous, so concurrent convert() and
+            // query() calls cannot interleave with it.
+            const inputs = await Promise.all(
+                Object.entries(files).map(async ([filename, data]) => [
+                    filename,
+                    await readBytes(data)
+                ])
+            )
+
             const opts_str = JSON.stringify(options)
 
             const encoded = new TextEncoder().encode(opts_str)
@@ -127,9 +136,6 @@ export function createPandocInstance(wasmBinary) {
                     encoded.length
                 )
             )
-
-            // Clone files object to avoid mutating the input parameter
-            files = {...files}
 
             // Setup filesystem
             fileSystem.clear()
@@ -151,9 +157,9 @@ export function createPandocInstance(wasmBinary) {
                 "warnings"
             ])
 
-            // Add input files (can be Blobs or strings)
-            for (const filename in files) {
-                await addFile(filename, files[filename], true)
+            // Add input files
+            for (const [filename, bytes] of inputs) {
+                addFile(filename, bytes, true)
                 knownFiles.add(filename)
             }
 
@@ -164,7 +170,7 @@ export function createPandocInstance(wasmBinary) {
 
             // Add output file placeholder if specified
             if (outputFileName) {
-                await addFile(outputFileName, new Blob(), false)
+                addFile(outputFileName, new Uint8Array(), false)
                 knownFiles.add(outputFileName)
             }
 
@@ -173,7 +179,7 @@ export function createPandocInstance(wasmBinary) {
             // directory itself, and a file placeholder at that path would
             // make it fail with ENOTDIR.
             if (extractMediaPath && extractMediaPath.endsWith(".zip")) {
-                await addFile(extractMediaPath, new Blob(), false)
+                addFile(extractMediaPath, new Uint8Array(), false)
                 knownFiles.add(extractMediaPath)
             }
 
