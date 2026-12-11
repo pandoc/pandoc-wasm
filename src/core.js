@@ -157,7 +157,7 @@ export function createPandocInstance(wasmBinary) {
                 "warnings"
             ])
 
-            // Add input files (can be Blobs or strings)
+            // Add input files
             for (const [filename, bytes] of inputs) {
                 addFile(filename, bytes, true)
                 knownFiles.add(filename)

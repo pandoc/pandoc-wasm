@@ -32,6 +32,41 @@ const results = await Promise.all(ids.map(convertDocument))
 ids.forEach((id, i) => checkDocument(id, results[i]))
 console.log(`✓ ${ids.length} concurrent convert() calls kept their own files`)
 
+const outputResults = await Promise.all(
+    ids.map(id =>
+        convert(
+            {from: "markdown", to: "plain", "output-file": `out-${id}.txt`},
+            `Hello from document ${id}.`
+        )
+    )
+)
+for (const [i, id] of ids.entries()) {
+    const files = outputResults[i].files
+    assert.deepEqual(Object.keys(files), [`out-${id}.txt`])
+    assert.equal(
+        (await files[`out-${id}.txt`].text()).trim(),
+        `Hello from document ${id}.`
+    )
+}
+console.log(
+    `✓ ${ids.length} concurrent convert() calls kept their output files`
+)
+
+const extractResults = await Promise.all(
+    ids.map(id =>
+        convert(
+            {from: "markdown", to: "plain", "extract-media": `media-${id}.zip`},
+            `Hello from document ${id}.`
+        )
+    )
+)
+ids.forEach((id, i) => {
+    assert.equal(extractResults[i].stdout.trim(), `Hello from document ${id}.`)
+})
+console.log(
+    `✓ ${ids.length} concurrent convert() calls with extract-media kept their output`
+)
+
 const pending = convertDocument("F")
 const version = query({query: "version"})
 checkDocument("F", await pending)
