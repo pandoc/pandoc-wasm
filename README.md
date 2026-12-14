@@ -6,7 +6,7 @@ This package uses the official pandoc WASM binary distributed by the Pandoc proj
 
 ## Live demo
 
-Live demo: [https://pandoc.org/app/](https://pandoc.github.io/pandoc-wasm). Convert documents without leaving the browser.
+Live demo: https://pandoc.github.io/pandoc-wasm. Convert documents without leaving the browser.
 
 The pandoc website runs the same app at [pandoc.org/app](https://pandoc.org/app/).
 
